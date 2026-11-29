@@ -1,0 +1,21 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+nbproject/private/
+nbactions.xml
+nb-configuration.xml
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Secretos y configuración local
+.env
+*.env
+application-local.properties
+*.log
