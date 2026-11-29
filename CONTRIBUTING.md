@@ -97,10 +97,9 @@ Tipos: `feat`, `fix`, `test`, `refactor`, `docs`, `style`, `chore`, `ci`.
 **Pull Requests**
 
 - Siempre hacia `develop` (salvo `hotfix`), usando la plantilla del repositorio.
-- Requisitos para fusionar: CI en verde, al menos 1 aprobación de otro integrante, todas las conversaciones resueltas y rama actualizada con `develop`.
+- Requisitos para fusionar: CI en verde, todas las conversaciones resueltas y rama actualizada con `develop`. No se requiere esperar aprobación; cualquier integrante puede dejar comentarios de revisión.
 - Se fusiona con *Squash and merge* y se borra la rama.
-- El autor no aprueba su propio PR.
 
 **Versiones**
 
-- Versionado semántico `MAJOR.MINOR.PATCH`. Al cerrar cada sprint aceptado se fusiona `develop` en `main` con un PR aprobado por el Product Owner y se etiqueta: `v0.1.0` (sprint 1), `v0.2.0` (sprint 2), etc.
+- Versionado semántico `MAJOR.MINOR.PATCH`. Al cerrar cada sprint aceptado una vez que el Product Owner acepta el incremento en la Sprint Review, se fusiona `develop` en `main` con un PR y se etiqueta: `v0.1.0` (sprint 1), `v0.2.0` (sprint 2), etc.

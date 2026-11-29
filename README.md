@@ -33,7 +33,7 @@ Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de tu primer commit. Resumen:
 
 1. Toma una historia o error de Jira (`NAV-n`).
 2. Crea la rama `feature/NAV-n-descripcion` desde `develop`.
-3. Abre un Pull Request hacia `develop`; necesita CI en verde y una aprobación.
+3. Abre un Pull Request hacia `develop`; necesita CI en verde.
 
 Los errores se reportan en **Jira** con el tipo de incidencia *Error*, no en GitHub Issues.
 
