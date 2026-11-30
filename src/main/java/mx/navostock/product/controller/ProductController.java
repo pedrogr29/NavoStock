@@ -1,0 +1,44 @@
+package mx.navostock.product.controller;
+
+import jakarta.validation.Valid;
+import java.util.List;
+import mx.navostock.auth.security.AuthenticatedUser;
+import mx.navostock.product.dto.ProductRequest;
+import mx.navostock.product.dto.ProductResponse;
+import mx.navostock.product.service.ProductService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * Catálogo de productos. Solo el administrador registra productos (HU-02).
+ */
+@RestController
+@RequestMapping("/api/v1/products")
+public class ProductController {
+
+    private final ProductService productService;
+
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
+
+    @GetMapping
+    public List<ProductResponse> list() {
+        return productService.findAll();
+    }
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductResponse create(@Valid @RequestBody ProductRequest request,
+            @AuthenticationPrincipal AuthenticatedUser user) {
+        return productService.create(request, user.username());
+    }
+}
