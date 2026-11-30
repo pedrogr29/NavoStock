@@ -15,8 +15,8 @@ Una historia de usuario está **terminada** solo cuando cumple todos los puntos:
 - [ ] No hay errores de severidad Crítica o Alta abiertos en Jira asociados a la historia.
 
 ## Versionado
-- [ ] El trabajo está en una rama `feature/NAV-n-…` y se fusionó en `develop` mediante un Pull Request con CI en verde.
-- [ ] La rama se eliminó después de fusionarse.
+- [ ] El trabajo está en `main` en commits pequeños con la convención de `CONTRIBUTING.md`.
+- [ ] GitHub Actions terminó en verde después del push.
 
 ## Producto
 - [ ] La interfaz coincide con el prototipo aprobado (o el cambio fue aprobado por el Product Owner).

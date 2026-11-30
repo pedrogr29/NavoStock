@@ -29,13 +29,10 @@ Variables de entorno requeridas: `NAVO_DB_URL`, `NAVO_DB_USER`, `NAVO_DB_PASSWOR
 
 ## Cómo contribuir
 
-Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de tu primer commit. Resumen:
+Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de tu primer commit. Resumen: `git pull`, commits pequeños con la clave
+de Jira (`feat(product): registrar producto [NAV-2]`), `mvn verify` y `git push` a `main`.
 
-1. Toma una historia o error de Jira (`NAV-n`).
-2. Crea la rama `feature/NAV-n-descripcion` desde `develop`.
-3. Abre un Pull Request hacia `develop`; necesita CI en verde.
-
-Los errores se reportan en **Jira** con el tipo de incidencia *Error*, no en GitHub Issues.
+Los errores se reportan en **Jira** con el tipo de incidencia *Error*.
 
 ## Equipo
 

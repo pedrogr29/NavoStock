@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>NavoStock</title>
+</head>
+<body>
+  <script type="module">
+    import { apiRequest } from '/js/api.js';
+    import { homeFor } from '/js/layout.js';
+    const me = await apiRequest('/api/v1/auth/me');
+    window.location.href = me.ok ? homeFor(me.data.role) : '/login.html';
+  </script>
+</body>
+</html>

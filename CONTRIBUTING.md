@@ -39,7 +39,7 @@ Este documento es obligatorio para todo el equipo. Forma parte de la Definición
 - Los permisos se validan en el servidor (`@PreAuthorize` o filtro de seguridad), nunca solo ocultando botones.
 - Toda consulta usa JPA o parámetros enlazados; nunca concatenar SQL.
 
-El estilo se revisa automáticamente con Checkstyle (`config/checkstyle/checkstyle.xml`) en cada Pull Request.
+El estilo se revisa automáticamente con Checkstyle (`config/checkstyle/checkstyle.xml`) en cada push a `main`.
 
 ## 3. API REST
 
@@ -52,7 +52,7 @@ El estilo se revisa automáticamente con Checkstyle (`config/checkstyle/checksty
 
 - Tablas en `snake_case` y plural: `products`, `sale_items`. Columnas en `snake_case`.
 - Llave primaria `id BIGINT`. Llaves foráneas `{tabla_en_singular}_id`: `product_id`.
-- Todo cambio de estructura es una migración Flyway versionada: `V3__create_cash_registers.sql`. Nunca se edita una migración ya fusionada en `develop`.
+- Todo cambio de estructura es una migración Flyway versionada: `V3__create_cash_registers.sql`. Nunca se edita una migración que ya está en `main`.
 
 ## 5. Frontend
 
@@ -67,20 +67,14 @@ El estilo se revisa automáticamente con Checkstyle (`config/checkstyle/checksty
 - Cada criterio de aceptación tiene al menos una prueba, identificada con `@DisplayName("HU-03 CA3: producto no encontrado no modifica el carrito")`.
 - Estructura Arrange / Act / Assert (Dado / Cuando / Entonces).
 
-## 7. Ramas, commits y Pull Requests
+## 7. Commits y versiones
 
-**Ramas**
+**Rama única:** todo el equipo trabaja en `main`.
 
-| Rama | Propósito | Se crea desde | Se fusiona en |
-|---|---|---|---|
-| `main` | Versión estable entregada | — | — |
-| `develop` | Integración del sprint | `main` | `main` (al cerrar el sprint) |
-| `feature/NAV-n-descripcion` | Historia o tarea | `develop` | `develop` |
-| `bugfix/NAV-n-descripcion` | Error encontrado durante el sprint | `develop` | `develop` |
-| `hotfix/NAV-n-descripcion` | Error urgente en la versión entregada | `main` | `main` y `develop` |
-
-- Prohibido hacer push directo a `main` y `develop` (protegidas en GitHub).
-- La clave de Jira (`NAV-n`) va en el nombre de la rama y en cada commit, para que Jira los enlace solos.
+1. Antes de empezar: `git pull`.
+2. Haz commits pequeños, uno por tarea o cambio con sentido propio.
+3. Antes de subir: `mvn verify`. Si falla, no se sube.
+4. Sube con `git push`. Prohibido `git push --force`.
 
 **Commits** (Conventional Commits)
 
@@ -92,14 +86,8 @@ fix(cash): corregir cálculo de efectivo esperado con salidas [NAV-21]
 test(product): agregar pruebas de código de barras duplicado [NAV-2]
 ```
 
-Tipos: `feat`, `fix`, `test`, `refactor`, `docs`, `style`, `chore`, `ci`.
+Tipos: `feat`, `fix`, `test`, `refactor`, `docs`, `style`, `chore`, `ci`. La clave de Jira (`NAV-n`) enlaza el commit
+con su incidencia.
 
-**Pull Requests**
-
-- Siempre hacia `develop` (salvo `hotfix`), usando la plantilla del repositorio.
-- Requisitos para fusionar: CI en verde, todas las conversaciones resueltas y rama actualizada con `develop`. No se requiere esperar aprobación; cualquier integrante puede dejar comentarios de revisión.
-- Se fusiona con *Squash and merge* y se borra la rama.
-
-**Versiones**
-
-- Versionado semántico `MAJOR.MINOR.PATCH`. Al cerrar cada sprint aceptado una vez que el Product Owner acepta el incremento en la Sprint Review, se fusiona `develop` en `main` con un PR y se etiqueta: `v0.1.0` (sprint 1), `v0.2.0` (sprint 2), etc.
+**Versiones:** versionado semántico. Al cerrar cada sprint aceptado se etiqueta el último commit de `main`:
+`v0.1.0` (sprint 1), `v0.2.0` (sprint 2), etc.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · NavoStock</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/css/navostock.css">
+</head>
+<body>
+  <div class="login">
+    <section class="login-art">
+      <div class="brand"><img src="/img/isotipo.png" alt="NavoStock"><span>Navo<b>Stock</b></span></div>
+      <h2>Controla tu negocio.<br><em>Impulsa su crecimiento.</em></h2>
+    </section>
+    <section class="login-form">
+      <form class="login-card" id="loginForm" novalidate>
+        <div>
+          <h1 id="businessName">NavoStock</h1>
+          <div class="sub">Inicia sesión con tu usuario de empleado.</div>
+        </div>
+        <div class="alert bad" id="loginError" role="alert" hidden></div>
+        <div class="field">
+          <label for="username">Usuario</label>
+          <input id="username" name="username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn primary big" type="submit">Iniciar sesión</button>
+      </form>
+    </section>
+  </div>
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>
