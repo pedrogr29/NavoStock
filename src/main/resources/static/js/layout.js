@@ -4,6 +4,7 @@ import { apiRequest } from './api.js';
 const MENU = [
   { href: '/productos.html', label: 'Productos', roles: ['ADMIN', 'SUPERVISOR'] },
   { href: '/caja.html', label: 'Caja', roles: ['ADMIN', 'CASHIER'] },
+  { href: '/venta.html', label: 'Punto de venta', roles: ['ADMIN', 'CASHIER'] },
 ];
 
 const ROLE_LABELS = { ADMIN: 'Administrador', SUPERVISOR: 'Supervisor', CASHIER: 'Cajero' };

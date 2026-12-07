@@ -70,7 +70,15 @@ public class Product {
      * Indica si la existencia está por debajo del mínimo configurado.
      */
     public boolean isLowStock() {
-        return minStock != null && stock < minStock;
+        return stock < 0 || minStock != null && stock < minStock;
+    }
+
+    /**
+     * Descuenta las unidades vendidas (HU-03 CA2). La existencia puede quedar negativa mientras no exista
+     * la entrada de inventario (HU-06, Sprint 3); el catálogo la muestra como existencia baja.
+     */
+    public void decreaseStock(int quantity) {
+        stock -= quantity;
     }
 
     public Long getId() {

@@ -61,6 +61,29 @@ public class ProductService {
         return productRepository.findAllByOrderByNameAsc().stream().map(ProductResponse::from).toList();
     }
 
+    /**
+     * Busca un producto activo por su código de barras para agregarlo al carrito (HU-03 CA1 y CA3).
+     */
+    @Transactional(readOnly = true)
+    public ProductResponse findForSale(String barcode) {
+        return productRepository.findByBarcodeAndActiveTrue(barcode.trim())
+                .map(ProductResponse::from)
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "PRODUCT_NOT_FOUND",
+                        "Producto no encontrado."));
+    }
+
+    /**
+     * Busca hasta 10 productos activos cuyo nombre contenga el texto (HU-03 CA1).
+     */
+    @Transactional(readOnly = true)
+    public List<ProductResponse> search(String text) {
+        if (text == null || text.isBlank()) {
+            return List.of();
+        }
+        return productRepository.findTop10ByActiveTrueAndNameContainingIgnoreCaseOrderByNameAsc(text.trim())
+                .stream().map(ProductResponse::from).toList();
+    }
+
     @Transactional(readOnly = true)
     public List<CategoryResponse> findCategories() {
         return categoryRepository.findAllByOrderByNameAsc().stream().map(CategoryResponse::from).toList();
