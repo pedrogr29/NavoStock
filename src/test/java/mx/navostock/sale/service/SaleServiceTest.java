@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,6 +26,8 @@ import mx.navostock.cash.model.CashSession;
 import mx.navostock.cash.model.CashSessionStatus;
 import mx.navostock.cash.repository.CashSessionRepository;
 import mx.navostock.common.exception.BusinessException;
+import mx.navostock.inventory.model.StockMovement;
+import mx.navostock.inventory.repository.StockMovementRepository;
 import mx.navostock.product.model.Category;
 import mx.navostock.product.model.Product;
 import mx.navostock.product.model.UnitOfMeasure;
@@ -71,6 +74,9 @@ class SaleServiceTest {
     private StoreSettingsService storeSettingsService;
 
     @Mock
+    private StockMovementRepository stockMovementRepository;
+
+    @Mock
     private AuditService auditService;
 
     private final User luisEntity = new User("luis.ramirez", "hash", "Luis Ramírez", Role.CASHIER);
@@ -83,7 +89,7 @@ class SaleServiceTest {
     void setUp() {
         TenantContext.set(new TenantInfo(1L, "laesperanza", "Abarrotes La Esperanza", "url", "user", "pass"));
         service = new SaleService(saleRepository, productRepository, cashSessionRepository, userRepository,
-                storeSettingsService, auditService, Clock.fixed(NOW, ZoneOffset.UTC));
+                storeSettingsService, stockMovementRepository, auditService, Clock.fixed(NOW, ZoneOffset.UTC));
         coca = product(10L, "Coca-Cola 600 ml", "7501055300075", "18.50");
         sabritas = product(11L, "Sabritas Original 45 g", "7501011115606", "19.00");
     }
@@ -133,6 +139,7 @@ class SaleServiceTest {
         assertThat(coca.getStock()).isEqualTo(-2);
         assertThat(sabritas.getStock()).isEqualTo(-1);
         verify(auditService).record(eq("SALE_REGISTERED"), eq("luis.ramirez"), anyString());
+        verify(stockMovementRepository, times(2)).save(any(StockMovement.class));
     }
 
     @Test

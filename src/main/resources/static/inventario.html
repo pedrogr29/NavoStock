@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario · NavoStock</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/css/navostock.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><img src="/img/isotipo.png" alt="NavoStock"><span>Navo<b>Stock</b></span></div>
+      <div class="business" id="businessName"></div>
+      <nav class="nav" id="menu" aria-label="Menú"></nav>
+      <button class="logout" id="logoutButton" type="button">Cerrar sesión</button>
+    </aside>
+    <div class="main">
+      <header class="top"><div class="user"><strong id="userName"></strong><small id="userRole"></small></div></header>
+      <main class="content">
+        <div><h1>Inventario</h1><div class="sub">Registra la mercancía recibida y consulta el historial de existencias de cada producto.</div></div>
+        <div class="grid">
+          <section class="panel">
+            <div class="panel-h"><h2 id="historyTitle">Historial del producto</h2><span class="pill" id="historyStock" hidden></span></div>
+            <table>
+              <thead>
+                <tr><th>Fecha</th><th>Tipo</th><th class="r">Cantidad</th><th class="r">Existencia</th><th>Usuario</th><th>Nota</th></tr>
+              </thead>
+              <tbody class="num" id="historyRows"></tbody>
+            </table>
+            <div class="empty" id="historyEmpty">Elige un producto para ver sus movimientos.</div>
+          </section>
+          <section class="panel">
+            <div class="panel-h"><h2>Entrada de mercancía</h2></div>
+            <form class="panel-b" id="entryForm" novalidate>
+              <div class="alert good" id="entrySaved" hidden></div>
+              <div class="alert bad" id="entryError" hidden></div>
+              <div class="field" data-field="productId"><label for="productId">Producto *</label><select id="productId"></select></div>
+              <div class="field" data-field="quantity"><label for="quantity">Cantidad recibida *</label><input id="quantity" type="number" step="1" min="1" placeholder="10"></div>
+              <div class="field" data-field="note"><label for="note">Nota</label><input id="note" maxlength="255" placeholder="Ej. Factura 1520 de Bimbo"></div>
+              <button class="btn primary" type="submit">Registrar entrada</button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="/js/inventory.js"></script>
+</body>
+</html>

@@ -8,12 +8,16 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import mx.navostock.audit.service.AuditService;
+import mx.navostock.auth.model.User;
 import mx.navostock.auth.repository.UserRepository;
 import mx.navostock.auth.security.AuthenticatedUser;
 import mx.navostock.cash.model.CashSession;
 import mx.navostock.cash.model.CashSessionStatus;
 import mx.navostock.cash.repository.CashSessionRepository;
 import mx.navostock.common.exception.BusinessException;
+import mx.navostock.inventory.model.MovementType;
+import mx.navostock.inventory.model.StockMovement;
+import mx.navostock.inventory.repository.StockMovementRepository;
 import mx.navostock.product.model.Product;
 import mx.navostock.product.repository.ProductRepository;
 import mx.navostock.sale.dto.SaleItemRequest;
@@ -40,17 +44,20 @@ public class SaleService {
     private final CashSessionRepository cashSessionRepository;
     private final UserRepository userRepository;
     private final StoreSettingsService storeSettingsService;
+    private final StockMovementRepository stockMovementRepository;
     private final AuditService auditService;
     private final Clock clock;
 
     public SaleService(SaleRepository saleRepository, ProductRepository productRepository,
             CashSessionRepository cashSessionRepository, UserRepository userRepository,
-            StoreSettingsService storeSettingsService, AuditService auditService, Clock clock) {
+            StoreSettingsService storeSettingsService, StockMovementRepository stockMovementRepository,
+            AuditService auditService, Clock clock) {
         this.saleRepository = saleRepository;
         this.productRepository = productRepository;
         this.cashSessionRepository = cashSessionRepository;
         this.userRepository = userRepository;
         this.storeSettingsService = storeSettingsService;
+        this.stockMovementRepository = stockMovementRepository;
         this.auditService = auditService;
         this.clock = clock;
     }
@@ -66,17 +73,22 @@ public class SaleService {
                 .orElseThrow(() -> new BusinessException(HttpStatus.CONFLICT, "CASH_SESSION_NOT_OPEN",
                         "No tienes una caja abierta. Abre tu caja para poder cobrar."));
         Map<Long, Product> products = loadProducts(request.items());
-        Sale sale = new Sale(cashSession, userRepository.getReferenceById(cashier.id()), PaymentMethod.CASH,
-                clock.instant());
+        User user = userRepository.getReferenceById(cashier.id());
+        Sale sale = new Sale(cashSession, user, PaymentMethod.CASH, clock.instant());
         request.items().forEach(item -> sale.addItem(products.get(item.productId()), item.quantity()));
         if (request.amountReceived().compareTo(sale.getTotal()) < 0) {
             throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "INSUFFICIENT_PAYMENT",
                     "El efectivo recibido es menor que el total de la venta.");
         }
         sale.registerPayment(request.amountReceived());
-        request.items().forEach(item -> products.get(item.productId()).decreaseStock(item.quantity()));
         Sale saved = saleRepository.save(sale);
         saved.assignFolio();
+        request.items().forEach(item -> {
+            Product product = products.get(item.productId());
+            product.decreaseStock(item.quantity());
+            stockMovementRepository.save(new StockMovement(product, MovementType.SALE, -item.quantity(), user,
+                    "Venta " + saved.getFolio(), saved.getCreatedAt()));
+        });
         auditService.record("SALE_REGISTERED", cashier.username(),
                 "Venta " + saved.getFolio() + " por $" + saved.getTotal());
         return toTicket(saved, cashier.fullName(), false);

@@ -15,7 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Crea el administrador y el cajero iniciales en los establecimientos que aún no tienen usuarios.
+ * Crea los usuarios de prueba admin, supervisor y cajero en cada establecimiento que todavía no los tenga.
  * Solo actúa si se define la variable de entorno NAVO_INITIAL_PASSWORD.
  */
 @Component
@@ -52,12 +52,17 @@ public class InitialUserBootstrap implements ApplicationRunner {
     }
 
     private void createInitialUsers(TenantInfo tenant) {
-        if (userRepository.count() > 0) {
+        String hash = passwordEncoder.encode(initialPassword);
+        createIfMissing(new User("admin", hash, "Administrador", Role.ADMIN), tenant);
+        createIfMissing(new User("supervisor", hash, "Supervisor de prueba", Role.SUPERVISOR), tenant);
+        createIfMissing(new User("cajero", hash, "Cajero de prueba", Role.CASHIER), tenant);
+    }
+
+    private void createIfMissing(User user, TenantInfo tenant) {
+        if (userRepository.findByUsername(user.getUsername()).isPresent()) {
             return;
         }
-        String hash = passwordEncoder.encode(initialPassword);
-        userRepository.save(new User("admin", hash, "Administrador", Role.ADMIN));
-        userRepository.save(new User("cajero", hash, "Cajero de prueba", Role.CASHIER));
-        LOGGER.info("Usuarios iniciales creados en {}", tenant.subdomain());
+        userRepository.save(user);
+        LOGGER.info("Usuario inicial {} creado en {}", user.getUsername(), tenant.subdomain());
     }
 }
