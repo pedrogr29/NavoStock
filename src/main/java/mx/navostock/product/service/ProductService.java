@@ -46,14 +46,48 @@ public class ProductService {
             throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "PRICE_BELOW_COST",
                     "El precio de venta es menor que el precio de compra. Confirma para registrarlo.");
         }
-        Category category = categoryRepository.findById(request.categoryId())
-                .orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, "CATEGORY_NOT_FOUND",
-                        "La categoría seleccionada no existe."));
+        Category category = findCategory(request.categoryId());
         Product product = new Product(request.name().trim(), barcode, category, request.unitOfMeasure(),
                 request.purchasePrice(), request.salePrice(), request.minStock());
         Product saved = productRepository.save(product);
         auditService.record("PRODUCT_CREATED", username, "Producto " + saved.getName() + " (" + barcode + ")");
         return ProductResponse.from(saved);
+    }
+
+    /**
+     * Modifica un producto (HU-12 CA1). Valida el código de barras contra los demás productos y pide confirmación
+     * si el precio de venta queda menor que el de compra.
+     */
+    @Transactional
+    public ProductResponse update(Long id, ProductRequest request, String username) {
+        Product product = findProduct(id);
+        String barcode = request.barcode().trim();
+        if (productRepository.existsByBarcodeAndIdNot(barcode, id)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "BARCODE_DUPLICATED",
+                    "El código de barras ya está registrado.");
+        }
+        if (isBelowCost(request) && !request.confirmBelowCost()) {
+            throw new BusinessException(HttpStatus.UNPROCESSABLE_ENTITY, "PRICE_BELOW_COST",
+                    "El precio de venta es menor que el precio de compra. Confirma para registrarlo.");
+        }
+        Category category = findCategory(request.categoryId());
+        product.update(request.name().trim(), barcode, category, request.unitOfMeasure(), request.purchasePrice(),
+                request.salePrice(), request.minStock());
+        auditService.record("PRODUCT_UPDATED", username, "Producto " + product.getName() + " ("
+                + barcode + "), precio de venta $" + request.salePrice());
+        return ProductResponse.from(product);
+    }
+
+    /**
+     * Activa o desactiva un producto (HU-12 CA2 y CA3). Desactivado deja de venderse, pero no se borra.
+     */
+    @Transactional
+    public ProductResponse changeStatus(Long id, boolean active, String username) {
+        Product product = findProduct(id);
+        product.setActive(active);
+        auditService.record(active ? "PRODUCT_ACTIVATED" : "PRODUCT_DEACTIVATED", username,
+                "Producto " + product.getName() + " (" + product.getBarcode() + ")");
+        return ProductResponse.from(product);
     }
 
     @Transactional(readOnly = true)
@@ -87,6 +121,18 @@ public class ProductService {
     @Transactional(readOnly = true)
     public List<CategoryResponse> findCategories() {
         return categoryRepository.findAllByOrderByNameAsc().stream().map(CategoryResponse::from).toList();
+    }
+
+    private Product findProduct(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(HttpStatus.NOT_FOUND, "PRODUCT_NOT_FOUND",
+                        "Producto no encontrado."));
+    }
+
+    private Category findCategory(Long categoryId) {
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new BusinessException(HttpStatus.BAD_REQUEST, "CATEGORY_NOT_FOUND",
+                        "La categoría seleccionada no existe."));
     }
 
     private static boolean isBelowCost(ProductRequest request) {

@@ -13,6 +13,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     boolean existsByBarcode(String barcode);
 
+    boolean existsByBarcodeAndIdNot(String barcode, Long id);
+
     @EntityGraph(attributePaths = "category")
     List<Product> findAllByOrderByNameAsc();
 

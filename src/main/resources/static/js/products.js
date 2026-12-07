@@ -1,9 +1,11 @@
-// Catálogo y registro de productos (HU-02).
+// Catálogo, registro (HU-02), edición y activación de productos (HU-12).
 import { apiRequest, formatMoney } from './api.js';
 import { loadLayout } from './layout.js';
 
 const form = document.getElementById('productForm');
 const warning = document.getElementById('belowCostWarning');
+let editingId = null;
+let isAdmin = false;
 
 function cell(text, className) {
   const td = document.createElement('td');
@@ -17,10 +19,70 @@ function cell(text, className) {
 function statusCell(product) {
   const td = document.createElement('td');
   const pill = document.createElement('span');
-  pill.className = product.lowStock ? 'pill low' : 'pill';
-  pill.textContent = product.lowStock ? 'Existencia baja' : 'Activo';
+  if (!product.active) {
+    pill.className = 'pill off';
+    pill.textContent = 'Desactivado';
+  } else {
+    pill.className = product.lowStock ? 'pill low' : 'pill';
+    pill.textContent = product.lowStock ? 'Existencia baja' : 'Activo';
+  }
   td.appendChild(pill);
   return td;
+}
+
+function actionButton(text, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn small';
+  b.textContent = text;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function actionsCell(product) {
+  const td = document.createElement('td');
+  td.className = 'r actions';
+  td.append(actionButton('Editar', () => startEdit(product)),
+    actionButton(product.active ? 'Desactivar' : 'Activar', () => changeStatus(product)));
+  return td;
+}
+
+function startEdit(product) {
+  clearMessages();
+  editingId = product.id;
+  const set = (id, value) => { document.getElementById(id).value = value ?? ''; };
+  set('name', product.name);
+  set('barcode', product.barcode);
+  set('categoryId', product.categoryId);
+  set('unitOfMeasure', product.unitOfMeasureCode);
+  set('purchasePrice', product.purchasePrice);
+  set('salePrice', product.salePrice);
+  set('minStock', product.minStock);
+  document.getElementById('formTitle').textContent = 'Editar producto';
+  document.getElementById('saveButton').textContent = 'Guardar cambios';
+  document.getElementById('cancelEdit').hidden = false;
+  document.getElementById('name').focus();
+}
+
+function stopEdit() {
+  editingId = null;
+  form.reset();
+  document.getElementById('formTitle').textContent = 'Nuevo producto';
+  document.getElementById('saveButton').textContent = 'Guardar producto';
+  document.getElementById('cancelEdit').hidden = true;
+}
+
+async function changeStatus(product) {
+  clearMessages();
+  const result = await apiRequest('/api/v1/products/' + product.id + '/status', {
+    method: 'PATCH', body: JSON.stringify({ active: !product.active }),
+  });
+  const box = document.getElementById(result.ok ? 'productSaved' : 'productError');
+  box.textContent = result.ok
+    ? 'Producto ' + (result.data.active ? 'activado: ' : 'desactivado: ') + result.data.name + '.'
+    : (result.data?.message || 'No se pudo cambiar el estado.');
+  box.hidden = false;
+  await loadProducts();
 }
 
 async function loadProducts() {
@@ -31,6 +93,9 @@ async function loadProducts() {
     const tr = document.createElement('tr');
     tr.append(cell(product.name), cell(product.barcode), cell(product.category),
       cell(formatMoney(product.salePrice), 'r'), cell(product.stock, 'r'), statusCell(product));
+    if (isAdmin) {
+      tr.appendChild(actionsCell(product));
+    }
     rows.appendChild(tr);
   });
   document.getElementById('emptyState').hidden = result.data.length > 0;
@@ -97,16 +162,19 @@ function handleError(result) {
 
 async function save(confirmBelowCost) {
   clearMessages();
-  const result = await apiRequest('/api/v1/products', {
-    method: 'POST', body: JSON.stringify(readForm(confirmBelowCost)),
+  const editing = editingId !== null;
+  const result = await apiRequest(editing ? '/api/v1/products/' + editingId : '/api/v1/products', {
+    method: editing ? 'PUT' : 'POST', body: JSON.stringify(readForm(confirmBelowCost)),
   });
   if (!result.ok) {
     handleError(result);
     return;
   }
-  form.reset();
+  stopEdit();
   const saved = document.getElementById('productSaved');
-  saved.textContent = 'Producto registrado: ' + result.data.name + '. Su existencia inicial es 0.';
+  saved.textContent = editing
+    ? 'Cambios guardados: ' + result.data.name + '. Las ventas nuevas usan el precio ' + formatMoney(result.data.salePrice) + '.'
+    : 'Producto registrado: ' + result.data.name + '. Su existencia inicial es 0.';
   saved.hidden = false;
   await loadProducts();
 }
@@ -116,9 +184,15 @@ form.addEventListener('submit', (event) => {
   save(false);
 });
 document.getElementById('confirmBelowCost').addEventListener('click', () => save(true));
+document.getElementById('cancelEdit').addEventListener('click', () => {
+  clearMessages();
+  stopEdit();
+});
 
 const user = await loadLayout();
 if (user) {
-  document.getElementById('productPanel').hidden = user.role !== 'ADMIN';
+  isAdmin = user.role === 'ADMIN';
+  document.getElementById('productPanel').hidden = !isAdmin;
+  document.querySelectorAll('.admin-only').forEach((el) => { el.hidden = !isAdmin; });
   await Promise.all([loadProducts(), loadCategories()]);
 }

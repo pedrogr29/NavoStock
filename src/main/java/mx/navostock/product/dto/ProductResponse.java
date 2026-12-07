@@ -17,7 +17,9 @@ public record ProductResponse(
         Integer minStock,
         int stock,
         boolean active,
-        boolean lowStock) {
+        boolean lowStock,
+        Long categoryId,
+        String unitOfMeasureCode) {
 
     public static ProductResponse from(Product product) {
         return new ProductResponse(
@@ -31,6 +33,8 @@ public record ProductResponse(
                 product.getMinStock(),
                 product.getStock(),
                 product.isActive(),
-                product.isLowStock());
+                product.isLowStock(),
+                product.getCategory().getId(),
+                product.getUnitOfMeasure().name());
     }
 }

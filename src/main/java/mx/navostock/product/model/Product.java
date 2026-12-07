@@ -74,6 +74,35 @@ public class Product {
     }
 
     /**
+     * Actualiza los datos del producto (HU-12 CA1). Las ventas anteriores conservan su precio porque cada
+     * renglón de venta guarda el precio del momento.
+     */
+    public void update(String newName, String newBarcode, Category newCategory, UnitOfMeasure newUnit,
+            BigDecimal newPurchasePrice, BigDecimal newSalePrice, Integer newMinStock) {
+        this.name = newName;
+        this.barcode = newBarcode;
+        this.category = newCategory;
+        this.unitOfMeasure = newUnit;
+        this.purchasePrice = newPurchasePrice;
+        this.salePrice = newSalePrice;
+        this.minStock = newMinStock;
+    }
+
+    /**
+     * Activa o desactiva el producto (HU-12 CA2 y CA3). Desactivado no se vende, pero conserva su historial.
+     */
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    /**
+     * Suma las unidades recibidas en una entrada de inventario (HU-06 CA1).
+     */
+    public void increaseStock(int quantity) {
+        stock += quantity;
+    }
+
+    /**
      * Descuenta las unidades vendidas (HU-03 CA2). La existencia puede quedar negativa mientras no exista
      * la entrada de inventario (HU-06, Sprint 3); el catálogo la muestra como existencia baja.
      */

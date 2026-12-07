@@ -24,14 +24,14 @@
             <table>
               <thead>
                 <tr><th>Producto</th><th>Código de barras</th><th>Categoría</th>
-                  <th class="r">Precio venta</th><th class="r">Existencia</th><th>Estado</th></tr>
+                  <th class="r">Precio venta</th><th class="r">Existencia</th><th>Estado</th><th class="r admin-only">Acciones</th></tr>
               </thead>
               <tbody class="num" id="productRows"></tbody>
             </table>
             <div class="empty" id="emptyState" hidden>Aún no hay productos. Registra el primero con el formulario.</div>
           </section>
           <section class="panel" id="productPanel" hidden>
-            <div class="panel-h"><h2>Nuevo producto</h2></div>
+            <div class="panel-h"><h2 id="formTitle">Nuevo producto</h2></div>
             <form class="panel-b" id="productForm" novalidate>
               <div class="alert good" id="productSaved" hidden></div>
               <div class="alert bad" id="productError" hidden></div>
@@ -52,7 +52,8 @@
                 <p id="belowCostMessage"></p>
                 <button class="btn" type="button" id="confirmBelowCost">Registrar de todos modos</button>
               </div>
-              <button class="btn primary" type="submit">Guardar producto</button>
+              <button class="btn primary" type="submit" id="saveButton">Guardar producto</button>
+              <button class="btn" type="button" id="cancelEdit" hidden>Cancelar edición</button>
             </form>
           </section>
         </div>
