@@ -24,6 +24,7 @@ import mx.navostock.cash.model.CashSession;
 import mx.navostock.cash.model.CashSessionStatus;
 import mx.navostock.cash.repository.CashSessionRepository;
 import mx.navostock.common.exception.BusinessException;
+import mx.navostock.sale.repository.SaleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,9 @@ class CashSessionServiceTest {
     private UserRepository userRepository;
 
     @Mock
+    private SaleRepository saleRepository;
+
+    @Mock
     private AuditService auditService;
 
     private final User luisEntity = new User("luis.ramirez", "hash", "Luis Ramírez", Role.CASHIER);
@@ -52,7 +56,7 @@ class CashSessionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new CashSessionService(cashSessionRepository, userRepository, auditService,
+        service = new CashSessionService(cashSessionRepository, userRepository, saleRepository, auditService,
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 

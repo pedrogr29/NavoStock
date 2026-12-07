@@ -41,6 +41,18 @@ public class CashSession {
 
     private Instant closedAt;
 
+    @Column(precision = 10, scale = 2)
+    private BigDecimal cashSales;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal expectedCash;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal countedCash;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal differenceAmount;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)
     private CashSessionStatus status;
@@ -54,6 +66,42 @@ public class CashSession {
         this.initialCash = initialCash;
         this.openedAt = openedAt;
         this.status = CashSessionStatus.OPEN;
+    }
+
+    /**
+     * Cierra la caja (HU-05 CA1). Efectivo esperado = fondo inicial + ventas en efectivo. Las entradas y salidas
+     * de efectivo fuera de una venta no existen en el MVP, así que valen 0.
+     */
+    public void close(BigDecimal counted, BigDecimal salesInCash, Instant closingTime) {
+        this.cashSales = salesInCash;
+        this.expectedCash = initialCash.add(salesInCash);
+        this.countedCash = counted;
+        this.differenceAmount = counted.subtract(expectedCash);
+        this.closedAt = closingTime;
+        this.status = CashSessionStatus.CLOSED;
+    }
+
+    /**
+     * Indica si el efectivo contado no coincide con el esperado (HU-05 CA2).
+     */
+    public boolean hasDifference() {
+        return differenceAmount != null && differenceAmount.signum() != 0;
+    }
+
+    public BigDecimal getCashSales() {
+        return cashSales;
+    }
+
+    public BigDecimal getExpectedCash() {
+        return expectedCash;
+    }
+
+    public BigDecimal getCountedCash() {
+        return countedCash;
+    }
+
+    public BigDecimal getDifferenceAmount() {
+        return differenceAmount;
     }
 
     public Long getId() {

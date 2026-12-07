@@ -18,7 +18,7 @@
     <div class="main">
       <header class="top"><div class="user"><strong id="userName"></strong><small id="userRole"></small></div></header>
       <main class="content">
-        <div><h1>Caja</h1><div class="sub">Abre tu caja con el fondo inicial antes de vender.</div></div>
+        <div><h1>Caja</h1><div class="sub">Abre tu caja con el fondo inicial antes de vender y ciérrala con el efectivo que contaste.</div></div>
         <section class="panel" id="openPanel" hidden>
           <div class="panel-h"><h2>Abrir caja</h2></div>
           <form class="panel-b" id="openForm" novalidate>
@@ -40,6 +40,32 @@
                 <tr><td>Fondo inicial</td><td class="r" id="currentInitialCash"></td></tr>
               </tbody>
             </table>
+            <form class="close-form" id="closeForm" novalidate>
+              <div class="alert bad" id="closeError" hidden></div>
+              <div class="field" id="countedCashField">
+                <label for="countedCash">Efectivo contado al cerrar</label>
+                <input id="countedCash" type="number" step="0.01" min="0" placeholder="0.00">
+              </div>
+              <button class="btn primary big" type="submit">Cerrar caja y hacer corte</button>
+            </form>
+          </div>
+        </section>
+        <section class="panel" id="cutPanel" hidden>
+          <div class="panel-h"><h2 id="cutTitle">Corte de caja</h2><span class="pill" id="cutResult"></span></div>
+          <div class="panel-b">
+            <table class="num summary">
+              <tbody>
+                <tr><td>Cajero</td><td class="r" id="cutCashier"></td></tr>
+                <tr><td>Abierta</td><td class="r" id="cutOpenedAt"></td></tr>
+                <tr><td>Cerrada</td><td class="r" id="cutClosedAt"></td></tr>
+                <tr><td>Fondo inicial</td><td class="r" id="cutInitialCash"></td></tr>
+                <tr><td>Ventas en efectivo</td><td class="r" id="cutCashSales"></td></tr>
+                <tr class="strong"><td>Efectivo esperado</td><td class="r" id="cutExpected"></td></tr>
+                <tr><td>Efectivo contado</td><td class="r" id="cutCounted"></td></tr>
+                <tr class="strong"><td>Diferencia</td><td class="r" id="cutDifference"></td></tr>
+              </tbody>
+            </table>
+            <button class="btn big" type="button" id="newSessionButton">Abrir una caja nueva</button>
           </div>
         </section>
       </main>
