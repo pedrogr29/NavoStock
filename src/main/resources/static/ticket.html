@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ticket · NavoStock</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/css/navostock.css">
+  <style id="pageSize"></style>
+</head>
+<body class="ticket-page">
+  <div class="ticket-bar no-print">
+    <button class="btn primary" id="printButton" type="button" disabled>Imprimir</button>
+    <a class="btn" href="/venta.html">Volver al punto de venta</a>
+    <div class="field inline" id="widthField" hidden>
+      <label for="ticketWidth">Ancho de papel</label>
+      <select id="ticketWidth"><option value="58">58 mm</option><option value="80">80 mm</option></select>
+    </div>
+  </div>
+  <div class="alert bad no-print" id="ticketError" hidden></div>
+  <article class="ticket" id="ticket" hidden>
+    <header class="t-head">
+      <img src="/img/isotipo.png" alt="Logotipo">
+      <strong id="tBusiness"></strong>
+      <div class="t-reprint" id="tReprint" hidden>REIMPRESIÓN</div>
+    </header>
+    <dl class="t-meta">
+      <dt>Folio</dt><dd id="tFolio"></dd>
+      <dt>Fecha</dt><dd id="tDate"></dd>
+      <dt>Cajero</dt><dd id="tCashier"></dd>
+    </dl>
+    <table class="t-items">
+      <thead><tr><th>Cant.</th><th>Producto</th><th class="r">Importe</th></tr></thead>
+      <tbody id="tItems"></tbody>
+    </table>
+    <dl class="t-totals">
+      <dt>Total</dt><dd id="tTotal" class="strong"></dd>
+      <dt>Pago</dt><dd id="tPayment"></dd>
+      <dt>Recibido</dt><dd id="tReceived"></dd>
+      <dt>Cambio</dt><dd id="tChange"></dd>
+    </dl>
+    <footer class="t-foot">¡Gracias por su compra!</footer>
+  </article>
+  <script type="module" src="/js/ticket.js"></script>
+</body>
+</html>
