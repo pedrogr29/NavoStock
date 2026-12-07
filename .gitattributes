@@ -1,0 +1,6 @@
+# Fija el salto de línea LF en todas las computadoras (Checkstyle lo exige; ver Retrospectiva 1, AC-2).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.jar binary

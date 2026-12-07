@@ -52,6 +52,22 @@ no necesitas editar el archivo hosts. Entra con `admin` o `cajero` y la contrase
 Si abres <http://localhost:8080> sin subdominio, la aplicación responde «El establecimiento no existe»: es el
 comportamiento esperado.
 
+## Punto de venta y ticket (Sprint 2)
+
+- **Punto de venta** (`/venta.html`, roles Administrador y Cajero): escanea o busca productos, cobra en efectivo y
+  muestra el cambio. Requiere una caja abierta.
+- **Ticket** (`/ticket.html?folio=V-000001`): se imprime desde el navegador en 58 u 80 mm. El administrador cambia el
+  ancho en la misma pantalla. La reimpresión por folio se hace desde el punto de venta y lleva la leyenda «REIMPRESIÓN».
+
+## Saltos de línea en Windows
+
+El archivo `.gitattributes` fija el salto de línea LF que exige Checkstyle. Si clonaste el repositorio antes de que
+existiera, vuelve a sacar los archivos una sola vez (sin cambios pendientes):
+
+```bash
+git rm --cached -r -q . && git reset --hard -q
+```
+
 ## Pruebas
 
 ```bash
@@ -59,3 +75,7 @@ mvn verify
 ```
 
 Ejecuta Checkstyle, las pruebas unitarias y la revisión de cobertura (mínimo 70 % en la capa de servicio).
+
+Las pruebas de integración con dos establecimientos (`TenantIsolationIntegrationTest`) solo corren si defines
+`NAVO_IT_MYSQL_URL` (por ejemplo `jdbc:mysql://localhost:3306`), `NAVO_IT_MYSQL_USER` y `NAVO_IT_MYSQL_PASSWORD` con
+un usuario que pueda crear bases de datos. En GitHub Actions corren siempre contra un MySQL 8 temporal.
