@@ -34,7 +34,8 @@ async function loadProducts() {
     rows.appendChild(tr);
   });
   document.getElementById('emptyState').hidden = result.data.length > 0;
-  document.getElementById('productCount').textContent = result.data.length + ' productos';
+  const count = result.data.length;
+  document.getElementById('productCount').textContent = count + (count === 1 ? ' producto' : ' productos');
 }
 
 async function loadCategories() {
