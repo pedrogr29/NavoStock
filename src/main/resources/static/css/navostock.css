@@ -135,3 +135,19 @@ a.btn { text-decoration: none; text-align: center; display: inline-block; color:
 @media (max-width: 860px) {
   .pos, .scan { grid-template-columns: 1fr; }
 }
+
+/* Edición de productos, inventario y cortes (Sprint 3) */
+.pill.off { background: #EEF1F4; color: var(--muted); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.btn.small { padding: 4px 9px; font-size: 12px; }
+td.actions .btn { display: block; width: 100%; }
+td.actions .btn + .btn { margin-top: 4px; }
+.grid > .panel:first-child { overflow-x: auto; }
+.summary td:first-child { color: var(--muted); }
+.summary tr.strong td { font-weight: 700; }
+.diff-ok { color: var(--good); }
+.diff-bad { color: var(--bad); }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td, tr.selected td { background: var(--sky); }
+.close-form { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+h3.mini { font-size: 13px; margin: 4px 0 0; }

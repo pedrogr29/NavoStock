@@ -22,7 +22,7 @@ En MySQL, ejecuta `docs/sql/bases-desarrollo.sql`. Crea:
 | `NAVO_CENTRAL_DB_URL` | `jdbc:mysql://localhost:3306/navostock_central` |
 | `NAVO_CENTRAL_DB_USER` | `navostock` |
 | `NAVO_CENTRAL_DB_PASSWORD` | `navostock` |
-| `NAVO_INITIAL_PASSWORD` | La contraseña que quieras para los usuarios `admin` y `cajero` |
+| `NAVO_INITIAL_PASSWORD` | La contraseña que quieras para los usuarios `admin`, `supervisor` y `cajero` |
 
 En NetBeans: clic derecho en el proyecto → Properties → Actions → Run project → Set Properties, con el formato
 `Env.NAVO_CENTRAL_DB_URL=jdbc:mysql://localhost:3306/navostock_central`.
@@ -42,12 +42,12 @@ Ejecuta en MySQL el `INSERT` comentado al final de `docs/sql/bases-desarrollo.sq
 aplicación:
 
 1. Lee los establecimientos activos y aplica las migraciones de cada uno (`db/tenant`).
-2. Si definiste `NAVO_INITIAL_PASSWORD`, crea los usuarios `admin` y `cajero` en los establecimientos sin usuarios.
+2. Si definiste `NAVO_INITIAL_PASSWORD`, crea los usuarios `admin`, `supervisor` y `cajero` en los establecimientos que no los tengan.
 
 ## 5. Entrar
 
 Abre <http://laesperanza.localhost:8080>. Los navegadores resuelven `*.localhost` a tu propia computadora, así que
-no necesitas editar el archivo hosts. Entra con `admin` o `cajero` y la contraseña de `NAVO_INITIAL_PASSWORD`.
+no necesitas editar el archivo hosts. Entra con `admin`, `supervisor` o `cajero` y la contraseña de `NAVO_INITIAL_PASSWORD`.
 
 Si abres <http://localhost:8080> sin subdominio, la aplicación responde «El establecimiento no existe»: es el
 comportamiento esperado.
@@ -58,6 +58,14 @@ comportamiento esperado.
   muestra el cambio. Requiere una caja abierta.
 - **Ticket** (`/ticket.html?folio=V-000001`): se imprime desde el navegador en 58 u 80 mm. El administrador cambia el
   ancho en la misma pantalla. La reimpresión por folio se hace desde el punto de venta y lleva la leyenda «REIMPRESIÓN».
+
+## Cierre de caja, inventario y cortes (Sprint 3)
+
+- **Caja** (`/caja.html`): con la caja abierta, el cajero captura el efectivo contado y obtiene el corte.
+- **Cortes de caja** (`/cortes.html`, supervisor y administrador): lista de cortes con su diferencia y los totales por
+  método de pago.
+- **Inventario** (`/inventario.html`, supervisor y administrador): entradas de mercancía e historial de existencias.
+- **Productos**: el administrador edita y activa o desactiva productos desde la tabla.
 
 ## Saltos de línea en Windows
 

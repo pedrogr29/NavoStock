@@ -3,8 +3,10 @@ import { apiRequest } from './api.js';
 
 const MENU = [
   { href: '/productos.html', label: 'Productos', roles: ['ADMIN', 'SUPERVISOR'] },
+  { href: '/inventario.html', label: 'Inventario', roles: ['ADMIN', 'SUPERVISOR'] },
   { href: '/caja.html', label: 'Caja', roles: ['ADMIN', 'CASHIER'] },
   { href: '/venta.html', label: 'Punto de venta', roles: ['ADMIN', 'CASHIER'] },
+  { href: '/cortes.html', label: 'Cortes de caja', roles: ['ADMIN', 'SUPERVISOR'] },
 ];
 
 const ROLE_LABELS = { ADMIN: 'Administrador', SUPERVISOR: 'Supervisor', CASHIER: 'Cajero' };
